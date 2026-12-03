@@ -298,6 +298,7 @@ Several services are run on the bastion in order to automate the tasks that Jetl
 | On-prem `assisted-installer` API                        | 8090                      |
 | On-prem `assisted-image-service`                        | 8888                      |
 | HTTP server                                             | 8081                      |
+| HTTPS server                                            | 8443                      |
 | Container Registry (When `setup_bastion_registry=true`) | 5000                      |
 | HAProxy (When disconnected)                             | 6443, 443, 80             |
 | Gogs - Self-hosted Git (When `setup_bastion_gogs=true`) | 10881 (http), 10022 (git) |
@@ -306,6 +307,11 @@ Several services are run on the bastion in order to automate the tasks that Jetl
 | Prometheus server for hypervisor monitoring             | 9090                      |
 | RustFS S3 API (When `setup_bastion_object_store=true`)         | 9000                      |
 | RustFS web console (When `setup_bastion_object_store=true`)    | 9001                      |
+
+The HTTPS server uses the HTTPD container image's self-signed certificate.
+Use `https://<bastion>:8443/` (or set `http_store_https_port` to use a
+different port); clients must trust that certificate or skip certificate
+verification.
 
 Example accessing the bastion registry and listing repositories:
 ```console
