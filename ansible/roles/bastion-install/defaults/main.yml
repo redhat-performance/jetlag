@@ -3,14 +3,16 @@
 
 coredns_url: https://github.com/coredns/coredns/releases/download/v1.10.1/coredns_1.10.1_linux_amd64.tgz
 oc_mirror_url: https://mirror.openshift.com/pub/cgw/oc-mirror/latest
-# opm is published per OCP release, so track the version being deployed. The
-# mirror's "latest" directory follows the newest OCP release instead, which
-# installs opm from the wrong stream: it currently serves 5.0's opm to every
-# 4.x bastion. openshift_version is set by the ocp-release role, which runs
-# immediately before this one.
-# dev and ci builds keep using "latest": a stream that has not reached GA has
-# no client directory of its own.
-opm_url: "{{ release_urls['ga'] }}/{{ ('latest-' ~ openshift_version) if (ocp_build | default('ga', true)) == 'ga' else 'latest' }}"
+# opm is published per OCP release, but no single mirror directory works for
+# every stream. Route by case:
+#   * pre-GA builds in the GA stream (e.g. 5.1.0-rc.N): the exact release dir;
+#   * GA releases: latest-<major.minor>, which exists once the minor GAs;
+#   * nightly builds (payload_url) and dev/ci: the unversioned "latest",
+#     because a nightly has no client directory of its own and the next
+#     minor's "latest-<major.minor>" alias does not exist yet.
+# The exact directory cannot be used for GA releases: some are missing opm
+# artifacts (4.18.0, and 4.16.0/4.16.1 on RHEL9).
+opm_url: "{{ release_urls['ga'] }}/{{ ocp_release_version if (ocp_build | default('ga', true)) == 'ga' and (payload_url | default('')) == '' and '-' in ocp_release_version else (('latest-' ~ openshift_version) if (ocp_build | default('ga', true)) == 'ga' and (payload_url | default('')) == '' else 'latest') }}"
 grpcurl_url: https://github.com/fullstorydev/grpcurl/releases/download/v1.8.1/grpcurl_1.8.1_linux_x86_64.tar.gz
 kubeburner_url: https://github.com/kube-burner/kube-burner/releases/download/v2.1.1/kube-burner-V2.1.1-linux-x86_64.tar.gz
 kubeburner_ocp_url: https://github.com/kube-burner/kube-burner-ocp/releases/download/v1.9.1/kube-burner-ocp-V1.9.1-linux-x86_64.tar.gz
