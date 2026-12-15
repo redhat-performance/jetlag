@@ -214,7 +214,10 @@ Saved credentials for registry.ci.openshift.org into ci_ps.json
 ```
 * Append or update the pull secret retrieved from above under pull-secret.txt in repo base directory.
 
-You must stop and remove all assisted-installer containers on the bastion with [clean the pods and containers off the bastion](troubleshooting.md#cleaning-all-podscontainers-off-the-bastion-machines) and then rerun the setup-bastion step in order to setup your bastion's assisted-installer to the version you specified before deploying a fresh cluster with that version.
+After updating `ocp_build` and/or `ocp_version` in `ansible/vars/all.yml`, simply re-run `ansible-playbook ansible/setup-bastion.yml` (with the appropriate inventory file). The setup-bastion playbook automatically removes and recreates the assisted-installer pods with the updated configuration.
+
+> [!NOTE]
+> If your environment uses a mirror registry (`setup_bastion_registry: true`), you should also enable `sync_ocp_release` to sync the new OCP version's release images to the mirror registry before deploying. For `ci` or nightly builds, also set `use_oc_mirror_v2: false` in `ansible/vars/all.yml` because `oc mirror` does not support these build types. It is recommended to keep `sync_operator_index` disabled (the default) to save time, unless operator catalog updates are also needed for the new version. See [docs/bastion-registry.md](bastion-registry.md) for more details on the mirror registry.
 
 ## Prow integration
 
