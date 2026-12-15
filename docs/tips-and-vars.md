@@ -6,6 +6,7 @@ _**Table of Contents**_
   - [Network interface to vars table](#network-interface-to-vars-table)
   - [Install disk by-path vars](#install-disk-by-path-vars)
   - [Updating OCP version](#updating-ocp-version)
+    - [Blocked OCP versions](#blocked-ocp-versions)
   - [Prow integration](#prow-integration)
   - [Using other network interfaces](#using-other-network-interfaces)
     - [Alternative method](#alternative-method)
@@ -215,6 +216,21 @@ Saved credentials for registry.ci.openshift.org into ci_ps.json
 * Append or update the pull secret retrieved from above under pull-secret.txt in repo base directory.
 
 You must stop and remove all assisted-installer containers on the bastion with [clean the pods and containers off the bastion](troubleshooting.md#cleaning-all-podscontainers-off-the-bastion-machines) and then rerun the setup-bastion step in order to setup your bastion's assisted-installer to the version you specified before deploying a fresh cluster with that version.
+
+### Blocked OCP versions
+
+Jetlag maintains a blocklist of OCP versions with known Assisted Installer installation failures, specifically affecting static network configurations (VLANs, bonds, static IPs). If the resolved OCP version matches a blocked version, the playbook will fail with a descriptive error message before any deployment work begins.
+
+> [!NOTE]
+> The blocklist is maintained in `ansible/roles/ocp-release/defaults/main.yml` under
+> the `ocp_blocked_versions` variable. Check this file for the current list of blocked
+> versions and their associated issues.
+
+To override the check and deploy a blocked version anyway, set `ocp_allow_blocked_version` to `true` in `ansible/vars/all.yml` or pass it on the command line:
+
+```console
+ansible-playbook -i ansible/inventory/cloud99.local ansible/setup-bastion.yml -e ocp_allow_blocked_version=true
+```
 
 ## Prow integration
 
