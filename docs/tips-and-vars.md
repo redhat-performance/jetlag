@@ -6,6 +6,7 @@ _**Table of Contents**_
   - [Network interface to vars table](#network-interface-to-vars-table)
   - [Install disk by-path vars](#install-disk-by-path-vars)
   - [Updating OCP version](#updating-ocp-version)
+    - [Blocked OCP versions](#blocked-ocp-versions)
   - [Prow integration](#prow-integration)
   - [Using other network interfaces](#using-other-network-interfaces)
     - [Alternative method](#alternative-method)
@@ -218,6 +219,21 @@ After updating `ocp_build` and/or `ocp_version` in `ansible/vars/all.yml`, simpl
 
 > [!NOTE]
 > If your environment uses a mirror registry (`setup_bastion_registry: true`), you should also enable `sync_ocp_release` to sync the new OCP version's release images to the mirror registry before deploying. For `ci` or nightly builds, also set `use_oc_mirror_v2: false` in `ansible/vars/all.yml` because `oc mirror` does not support these build types. It is recommended to keep `sync_operator_index` disabled (the default) to save time, unless operator catalog updates are also needed for the new version. See [docs/bastion-registry.md](bastion-registry.md) for more details on the mirror registry.
+
+### Blocked OCP versions
+
+Jetlag maintains a blocklist of OCP versions with known Assisted Installer installation failures, specifically affecting static network configurations (VLANs, bonds, static IPs). If the resolved OCP version matches a blocked version, the playbook will fail with a descriptive error message before any deployment work begins.
+
+> [!NOTE]
+> The blocklist is maintained in `ansible/roles/ocp-release/defaults/main.yml` under
+> the `ocp_blocked_versions` variable. Check this file for the current list of blocked
+> versions and their associated issues.
+
+To override the check and deploy a blocked version anyway, set `ocp_allow_blocked_version` to `true` in `ansible/vars/all.yml` or pass it on the command line:
+
+```console
+ansible-playbook -i ansible/inventory/cloud99.local ansible/setup-bastion.yml -e ocp_allow_blocked_version=true
+```
 
 ## Prow integration
 

@@ -6,3 +6,10 @@ release_urls:
   dev: "https://mirror.openshift.com/pub/openshift-v4/clients/ocp-dev-preview"
   ci: "https://openshift-release-artifacts.apps.ci.l2s4.p1.openshiftapps.com"
 payload_url: ""
+
+# OCP versions with known Assisted Installer installation failures
+ocp_blocked_versions:
+- "4.22.18"
+- "4.22.19"
+
+ocp_allow_blocked_version: false

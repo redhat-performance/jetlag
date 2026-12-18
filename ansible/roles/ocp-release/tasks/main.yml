@@ -34,3 +34,16 @@
   - "{{ openshift_version }}"
   - "{{ ocp_release_version }}"
   - "{{ ocp_release_image }}"
+
+- name: Block known-bad OCP versions
+  ansible.builtin.fail:
+    msg: >-
+      OCP version {{ ocp_release_version }} is known to have installation issues
+      with static network configurations (VLANs, bonds, static IPs) when using
+      the Assisted Installer. See OCPBUGS-132171 and OCPBUGS-130597.
+      Consider using a newer version (e.g. 4.22.20+).
+      For details see https://github.com/redhat-performance/jetlag/issues/926.
+      To override this check, set ocp_allow_blocked_version: true.
+  when:
+  - ocp_release_version in ocp_blocked_versions
+  - not (ocp_allow_blocked_version | default(false) | bool)
