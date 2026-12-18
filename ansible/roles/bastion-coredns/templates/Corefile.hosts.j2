@@ -255,16 +255,29 @@ template IN A standard-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
 
 # *.apps for compact clusters
 {%   for cluster in range(1, compact_cluster_dns_count + 1, 1)  %}
+{%     if hostvars[groups['hv_vm'][0]]['machine_network'] | ansible.utils.ipv4 %}
+template IN A compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
+{%     else %}
 template IN AAAA compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
+{%     endif %}
     match .*.apps.compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }}
     answer "{%raw%}{{ .Name }} 60 in {{ .Type }}{%endraw%} {{ hostvars[groups['hv_vm'][0]]['machine_network'] | ansible.utils.nthhost( ((cluster + standard_cluster_dns_count) * -2) - 1 ) }}"
     fallthrough
 }
+{%     if hostvars[groups['hv_vm'][0]]['machine_network'] | ansible.utils.ipv4 %}
+{# NODATA: compact cluster uses IPv4 only, suppress NXDOMAIN for AAAA queries #}
+template IN AAAA compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
+    match .*.apps.compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }}
+    rcode NOERROR
+    fallthrough
+}
+{%     else %}
 {# NODATA: compact cluster uses IPv6 only, suppress NXDOMAIN for A queries #}
 template IN A compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
     match .*.apps.compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }}
     rcode NOERROR
     fallthrough
 }
+{%     endif %}
 {%   endfor %}
 {% endif %}
