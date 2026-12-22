@@ -29,6 +29,9 @@ reserved_cpus: 0-1,32-33
 du_profile: false
 
 # MNO CPU Partitioning (workload partitioning for multi-node clusters)
+# On OCP >= 4.14, cpuPartitioningMode: AllNodes is set in the install-config.
+# Reserve specific CPUs via a PerformanceProfile after installation.
+# On OCP <= 4.13, workload partitioning MachineConfigs use mno_reserved_cpus.
 mno_cpu_partitioning: false
 mno_reserved_cpus: 0-1,32-33
 
