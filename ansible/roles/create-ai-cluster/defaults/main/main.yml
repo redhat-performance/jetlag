@@ -28,5 +28,9 @@ reserved_cpus: 0-1,32-33
 # SNO Only
 du_profile: false
 
+# MNO CPU Partitioning (workload partitioning for multi-node clusters)
+mno_cpu_partitioning: false
+mno_reserved_cpus: 0-1,32-33
+
 # SNO public VLAN ingress IP offset (set to 0 to disable secondary IP)
 sno_pub_vlan_ingress_ip_offset: 4
