@@ -339,7 +339,7 @@
     reserved_cpus: "{{ mno_reserved_cpus }}"
   when:
   - cluster_type != "sno"
-  - mno_cpu_partitioning | default(false)
+  - mno_cpu_partitioning | default(false) | bool
   - openshift_version is version('4.13', "<=")
   with_items:
   - file_name: 99-master-workload-partitioning.yml

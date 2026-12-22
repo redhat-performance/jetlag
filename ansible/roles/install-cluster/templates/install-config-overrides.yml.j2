@@ -20,7 +20,7 @@ capabilities:
 {%     endif %}
 {%   endif %}
 {% else %}
-{%   if mno_cpu_partitioning | default(false) and openshift_version is version('4.14', ">=") %}
+{%   if mno_cpu_partitioning | default(false) | bool and openshift_version is version('4.14', ">=") %}
 cpuPartitioningMode: AllNodes
 {%   endif %}
 networking:
