@@ -132,10 +132,15 @@ collect_quads_config() {
     prompt_with_default "QUADS User Domain" "${QUADS_USER_DOMAIN:-redhat.com}" QUADS_USER_DOMAIN
     local token_default="${QUADS_API_TOKEN:-}"
     local token_status="not configured"
+    local token_prompt="QUADS API token (qat_; leave empty to use password)"
     if [[ -n "$token_default" ]]; then
         token_status="${token_default:0:7}******"
+        token_prompt="QUADS API token (qat_; press Enter to keep it, or type 'clear' to use password)"
     fi
-    prompt_with_default "QUADS API token (qat_; preferred, leave empty to use password)" "$token_default" QUADS_API_TOKEN true "$token_status"
+    prompt_with_default "$token_prompt" "$token_default" QUADS_API_TOKEN true "$token_status"
+    if [[ "$QUADS_API_TOKEN" == "clear" ]]; then
+        QUADS_API_TOKEN=""
+    fi
     if [[ -z "$QUADS_API_TOKEN" ]]; then
         prompt_with_default "QUADS Password" "" QUADS_PASSWORD true
     else
