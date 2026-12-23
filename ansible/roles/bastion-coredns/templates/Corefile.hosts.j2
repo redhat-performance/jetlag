@@ -227,13 +227,20 @@ template IN A jumbocluster00.{{ base_dns_name }} {
 
 # *.apps for standard clusters
 {%   for cluster in range(1, standard_cluster_dns_count + 1, 1)  %}
-template IN AAAA standard-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
+{%     if hostvars[groups['hv_vm'][0]]['machine_network'] | ansible.utils.ipv4 %}
+{%       set apps_record_type = 'A' %}
+{%       set nodata_record_type = 'AAAA' %}
+{%     else %}
+{%       set apps_record_type = 'AAAA' %}
+{%       set nodata_record_type = 'A' %}
+{%     endif %}
+template IN {{ apps_record_type }} standard-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
     match .*.apps.standard-{{ '%05d' | format(cluster) }}.{{ base_dns_name }}
     answer "{%raw%}{{ .Name }} 60 in {{ .Type }}{%endraw%} {{ hostvars[groups['hv_vm'][0]]['machine_network'] | ansible.utils.nthhost( (cluster * -2) - 1 ) }}"
     fallthrough
 }
-{# NODATA: standard cluster uses IPv6 only, suppress NXDOMAIN for A queries #}
-template IN A standard-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
+{# NODATA: suppress NXDOMAIN for the unserved record type #}
+template IN {{ nodata_record_type }} standard-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
     match .*.apps.standard-{{ '%05d' | format(cluster) }}.{{ base_dns_name }}
     rcode NOERROR
     fallthrough
@@ -242,13 +249,20 @@ template IN A standard-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
 
 # *.apps for compact clusters
 {%   for cluster in range(1, compact_cluster_dns_count + 1, 1)  %}
-template IN AAAA compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
+{%     if hostvars[groups['hv_vm'][0]]['machine_network'] | ansible.utils.ipv4 %}
+{%       set apps_record_type = 'A' %}
+{%       set nodata_record_type = 'AAAA' %}
+{%     else %}
+{%       set apps_record_type = 'AAAA' %}
+{%       set nodata_record_type = 'A' %}
+{%     endif %}
+template IN {{ apps_record_type }} compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
     match .*.apps.compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }}
     answer "{%raw%}{{ .Name }} 60 in {{ .Type }}{%endraw%} {{ hostvars[groups['hv_vm'][0]]['machine_network'] | ansible.utils.nthhost( ((cluster + standard_cluster_dns_count) * -2) - 1 ) }}"
     fallthrough
 }
-{# NODATA: compact cluster uses IPv6 only, suppress NXDOMAIN for A queries #}
-template IN A compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
+{# NODATA: suppress NXDOMAIN for the unserved record type #}
+template IN {{ nodata_record_type }} compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }} {
     match .*.apps.compact-{{ '%05d' | format(cluster) }}.{{ base_dns_name }}
     rcode NOERROR
     fallthrough
