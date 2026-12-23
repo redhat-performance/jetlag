@@ -20,6 +20,9 @@ capabilities:
 {%     endif %}
 {%   endif %}
 {% else %}
+{%   if mno_cpu_partitioning | default(false) | bool and openshift_version is version('4.14', ">=") %}
+cpuPartitioningMode: AllNodes
+{%   endif %}
 networking:
   networkType: OVNKubernetes
 {%   if mno_capabilities_baseline_set is defined or mno_capabilities_additional_enabled | default([], true) | length > 0 %}

@@ -329,3 +329,20 @@
   when:
   - cluster_type == "sno"
   - du_profile
+
+# MNO CPU Partitioning manifests (OCP <= 4.13 requires workload partitioning MachineConfig)
+- name: MNO - Include workload partitioning manifests
+  include_role:
+    name: create-ai-cluster
+    tasks_from: 01_manifest_update.yml
+  vars:
+    reserved_cpus: "{{ mno_reserved_cpus }}"
+  when:
+  - cluster_type != "sno"
+  - mno_cpu_partitioning | default(false) | bool
+  - openshift_version is version('4.13', "<=")
+  with_items:
+  - file_name: 99-master-workload-partitioning.yml
+    template_name: 99-master-workload-partitioning.yml
+  - file_name: 99-worker-workload-partitioning.yml
+    template_name: 99-worker-workload-partitioning.yml
