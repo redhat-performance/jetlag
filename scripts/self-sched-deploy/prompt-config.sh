@@ -129,7 +129,12 @@ collect_quads_config() {
 
     prompt_with_default "QUADS Username (without domain)" "${QUADS_USERNAME:-}" QUADS_USERNAME
     prompt_with_default "QUADS User Domain" "${QUADS_USER_DOMAIN:-redhat.com}" QUADS_USER_DOMAIN
-    prompt_with_default "QUADS Password" "" QUADS_PASSWORD true
+    prompt_with_default "QUADS API token (qat_; preferred, leave empty to use password)" "${QUADS_API_TOKEN:-}" QUADS_API_TOKEN true
+    if [[ -z "$QUADS_API_TOKEN" ]]; then
+        prompt_with_default "QUADS Password" "" QUADS_PASSWORD true
+    else
+        QUADS_PASSWORD=""
+    fi
 
     print_header "Cluster Configuration"
 
@@ -249,6 +254,7 @@ save_config() {
 QUADS_API_SERVER="${QUADS_API_SERVER}"
 QUADS_USERNAME="${QUADS_USERNAME}"
 QUADS_USER_DOMAIN="${QUADS_USER_DOMAIN}"
+QUADS_API_TOKEN="${QUADS_API_TOKEN}"
 QUADS_PASSWORD="${QUADS_PASSWORD}"
 
 # Lab Configuration

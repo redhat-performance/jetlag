@@ -86,7 +86,8 @@ The interactive prompts collect the following:
 - **API Server**: QUADS server URL (e.g., `quads2.rdu2.scalelab.redhat.com`)
 - **Username**: Your username (without domain)
 - **User Domain**: Email domain (e.g., `redhat.com`)
-- **Password**: QUADS password
+- **API Token**: Your `qat_` QUADS API token (preferred; no password required)
+- **Password**: QUADS password, only for legacy authentication when no API token is supplied
 
 ### Lab Configuration
 - **Lab**: `scalelab` or `performancelab`

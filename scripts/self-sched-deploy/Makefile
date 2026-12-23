@@ -118,7 +118,11 @@ create-assignment-run:
 			echo "quads_api_server: \"$$QUADS_API_SERVER\""; \
 			echo "quads_username: \"$$QUADS_USERNAME\""; \
 			echo "quads_user_domain: \"$$QUADS_USER_DOMAIN\""; \
-			echo "quads_password: \"$$QUADS_PASSWORD\""; \
+			if [ -n "$$QUADS_API_TOKEN" ]; then \
+				echo "quads_api_token: \"$$QUADS_API_TOKEN\""; \
+			else \
+				echo "quads_password: \"$$QUADS_PASSWORD\""; \
+			fi; \
 			echo "preferred_models: $$PREFERRED_MODELS_YAML"; \
 		} > $(QUADS_REPO)/quads_config.yml; \
 		if [ "$$WIPE_DISKS" = "no" ]; then \
@@ -198,6 +202,7 @@ inventory-run:
 		cp $(JETLAG_ROOT)/ansible/vars/all.sample.yml $(JETLAG_ROOT)/ansible/vars/all.yml; \
 		sedi "s/^lab:$$/lab: $$LAB/" $(JETLAG_ROOT)/ansible/vars/all.yml; \
 		sedi "s/^lab_cloud:$$/lab_cloud: $$CLOUD_NAME/" $(JETLAG_ROOT)/ansible/vars/all.yml; \
+		sedi "s|^quads_api_token:.*|quads_api_token: \"$$QUADS_API_TOKEN\"|" $(JETLAG_ROOT)/ansible/vars/all.yml; \
 		sedi "s/^cluster_type:$$/cluster_type: $$CLUSTER_TYPE/" $(JETLAG_ROOT)/ansible/vars/all.yml; \
 		sedi "s/^worker_node_count:$$/worker_node_count: $$WORKER_NODE_COUNT/" $(JETLAG_ROOT)/ansible/vars/all.yml; \
 		sedi "s/^ocp_build: .*/ocp_build: \"$$OCP_BUILD\"/" $(JETLAG_ROOT)/ansible/vars/all.yml; \
@@ -341,7 +346,7 @@ status:
 	@echo ""
 	@if [ -f "$(CONFIG_FILE)" ]; then \
 		echo "Config file: $(CONFIG_FILE)"; \
-		grep -v PASSWORD $(CONFIG_FILE) || true; \
+		grep -v -E 'PASSWORD|TOKEN' $(CONFIG_FILE) || true; \
 	else \
 		echo "No config file found."; \
 	fi
@@ -366,9 +371,12 @@ terminate-assignment:
 		exit 1; \
 	fi; \
 	echo "Logging in to QUADS..."; \
-	QUADS_EMAIL="$$QUADS_USERNAME@$$QUADS_USER_DOMAIN"; \
-	TOKEN=$$(curl -sk -X POST "https://$$QUADS_API_SERVER/api/v3/login/" \
-		-u "$$QUADS_EMAIL:$$QUADS_PASSWORD" | jq -r '.auth_token // empty'); \
+	TOKEN="$$QUADS_API_TOKEN"; \
+	if [ -z "$$TOKEN" ]; then \
+		QUADS_EMAIL="$$QUADS_USERNAME@$$QUADS_USER_DOMAIN"; \
+		TOKEN=$$(curl -sk -X POST "https://$$QUADS_API_SERVER/api/v3/login/" \
+			-u "$$QUADS_EMAIL:$$QUADS_PASSWORD" | jq -r '.auth_token // empty'); \
+	fi; \
 	if [ -z "$$TOKEN" ]; then \
 		echo -e "$(RED)Error: Failed to authenticate with QUADS.$(NC)"; \
 		exit 1; \
