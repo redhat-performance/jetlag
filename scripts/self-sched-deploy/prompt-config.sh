@@ -57,12 +57,13 @@ prompt_with_default() {
     local default="$2"
     local var_name="$3"
     local is_password="${4:-false}"
+    local display_default="${5:-$default}"
 
     if [[ "$is_password" == "true" ]]; then
-        read -r -s -p "$prompt [$default]: " value
+        read -r -s -p "$prompt [$display_default]: " value
         echo ""
     else
-        read -r -p "$prompt [$default]: " value
+        read -r -p "$prompt [$display_default]: " value
     fi
 
     value="${value:-$default}"
@@ -129,7 +130,12 @@ collect_quads_config() {
 
     prompt_with_default "QUADS Username (without domain)" "${QUADS_USERNAME:-}" QUADS_USERNAME
     prompt_with_default "QUADS User Domain" "${QUADS_USER_DOMAIN:-redhat.com}" QUADS_USER_DOMAIN
-    prompt_with_default "QUADS API token (qat_; preferred, leave empty to use password)" "${QUADS_API_TOKEN:-}" QUADS_API_TOKEN true
+    local token_default="${QUADS_API_TOKEN:-}"
+    local token_status="not configured"
+    if [[ -n "$token_default" ]]; then
+        token_status="${token_default:0:7}******"
+    fi
+    prompt_with_default "QUADS API token (qat_; preferred, leave empty to use password)" "$token_default" QUADS_API_TOKEN true "$token_status"
     if [[ -z "$QUADS_API_TOKEN" ]]; then
         prompt_with_default "QUADS Password" "" QUADS_PASSWORD true
     else
